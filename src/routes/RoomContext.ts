@@ -4,6 +4,7 @@ import type { Participant, Room } from '../domain/types'
 export interface RoomContextValue {
   room: Room | null | undefined
   participants: Participant[]
+  participantsLoaded: boolean
   me: Participant | null
   isCreator: boolean
   error: Error | null

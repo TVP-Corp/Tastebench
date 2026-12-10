@@ -1,4 +1,4 @@
-import { computeResults } from './results'
+import { computeResults, participantAverage } from './results'
 import type { Participant, Scores } from './types'
 import { criteria, entries, people } from '../test/fixture'
 
@@ -55,5 +55,27 @@ describe('computeResults', () => {
     expect(r.overall.every((x) => x.average === null && x.rank === null)).toBe(true)
     expect(r.byCriterion.c1.every((x) => x.average === null)).toBe(true)
     expect(r.participants).toEqual([])
+  })
+
+  it('carries originalTitle only when the entry has one', () => {
+    const renamed = [{ id: 'e1', title: 'Uno', originalTitle: '1' }, entries[1]]
+    const r = computeResults(renamed, criteria, people)
+    const rows = [...r.overall, ...Object.values(r.byCriterion).flat()]
+    expect(rows.filter((x) => x.entryId === 'e1').every((x) => x.originalTitle === '1')).toBe(true)
+    expect(rows.filter((x) => x.entryId === 'e2').some((x) => 'originalTitle' in x)).toBe(false)
+  })
+})
+
+describe('participantAverage', () => {
+  it('averages the scores, a missing one counts as 0', () => {
+    expect(participantAverage(p('a', { e1: { c1: 80 } }), 'e1', criteria)).toBe(40)
+  })
+
+  it('a skip leaves the divisor', () => {
+    expect(participantAverage(p('a', { e1: { c1: 'skip', c2: 60 } }), 'e1', criteria)).toBe(60)
+  })
+
+  it('all skipped gives null', () => {
+    expect(participantAverage(p('a', { e1: { c1: 'skip', c2: 'skip' } }), 'e1', criteria)).toBeNull()
   })
 })

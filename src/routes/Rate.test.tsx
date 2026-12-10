@@ -36,7 +36,16 @@ function renderRate(index: number, r: Room = room) {
   render(
     <MemoryRouter initialEntries={[`/r/ABC234/rate/${index}`]}>
       <RoomContext.Provider
-        value={{ room: r, participants: [me], me, isCreator: false, error: null, uid: 'u1', code: 'ABC234' }}
+        value={{
+          room: r,
+          participants: [me],
+          participantsLoaded: true,
+          me,
+          isCreator: false,
+          error: null,
+          uid: 'u1',
+          code: 'ABC234',
+        }}
       >
         <Routes>
           <Route path="/r/:code/rate/:index" element={<Rate />} />
@@ -62,6 +71,12 @@ describe('Rate', () => {
     expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     fireEvent.click(button)
     expect(within(screen.getByRole('dialog')).getAllByRole('heading', { name: /participants/i })).toHaveLength(1)
+  })
+
+  it('participants sheet scrolls inside the viewport', () => {
+    renderRate(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Participants' }))
+    expect(screen.getByRole('dialog').closest('.overflow-auto')).toHaveClass('max-h-[85dvh]')
   })
 
   it('first entry has no Previous', () => {

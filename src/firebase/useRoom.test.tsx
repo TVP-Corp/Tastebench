@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 
 const auth: { uid: string | null } = { uid: null }
 vi.mock('./app', () => ({ db: {}, auth: {} }))
@@ -21,5 +21,13 @@ describe('useRoom', () => {
     rerender()
     expect(subscribeRoom).toHaveBeenCalledTimes(1)
     expect(subscribeParticipants).toHaveBeenCalledTimes(1)
+  })
+
+  it('participantsLoaded is false until the first participants snapshot', () => {
+    auth.uid = 'u1'
+    const { result } = renderHook(() => useRoom('ABC234'))
+    expect(result.current.participantsLoaded).toBe(false)
+    act(() => vi.mocked(subscribeParticipants).mock.lastCall![1]([]))
+    expect(result.current.participantsLoaded).toBe(true)
   })
 })

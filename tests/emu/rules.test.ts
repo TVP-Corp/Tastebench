@@ -208,6 +208,16 @@ describe('room update', () => {
         }),
       )
     })
+    test('rename that carries originalTitle succeeds', async () => {
+      await assertSucceeds(
+        upd('alice', {
+          entries: [
+            { id: 'e1', title: 'Uno', originalTitle: 'One' },
+            { id: 'e2', title: 'Dos' },
+          ],
+        }),
+      )
+    })
     test('change criteria fails', async () => {
       await assertFails(upd('alice', { criteria: [{ id: 'c1', title: 'Smell' }] }))
     })

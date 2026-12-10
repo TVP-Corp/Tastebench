@@ -1,7 +1,7 @@
 import type { Score } from './types'
 
 export const MAX_WHOLE = 10
-export const MAX_TENTHS = MAX_WHOLE * 10
+const MAX_TENTHS = MAX_WHOLE * 10
 
 export function splitTenths(t: number): { whole: number; decimal: number } {
   return { whole: Math.floor(t / 10), decimal: t % 10 }

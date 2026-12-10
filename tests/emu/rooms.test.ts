@@ -86,6 +86,18 @@ describe('rooms data layer', () => {
     expect(after.entries.map((e) => e.title)).toEqual(['Margherita', 'Diavola Piccante', 'Funghi'])
   })
 
+  test('renameEntry keeps the first title over two renames', async () => {
+    const code = await createRoom(uid, input)
+    const room = await firstRoom(code)
+    await closeRoom(code)
+    await renameEntry(code, room.entries, room.entries[1].id, 'Diavola Piccante')
+    const once = await firstRoom(code, (r) => r.entries[1].title === 'Diavola Piccante')
+    await renameEntry(code, once.entries, once.entries[1].id, 'Diavola Extra')
+    const twice = await firstRoom(code, (r) => r.entries[1].title === 'Diavola Extra')
+    expect(twice.entries[1].originalTitle).toBe('Diavola')
+    expect(twice.entries[0].originalTitle).toBeUndefined()
+  })
+
   test('closeRoom then lockRoom stores the snapshot', async () => {
     const code = await createRoom(uid, input)
     const room = await firstRoom(code)

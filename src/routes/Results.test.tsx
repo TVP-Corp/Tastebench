@@ -23,7 +23,13 @@ import Results from './Results'
 import { RoomContext } from './RoomContext'
 
 const base = { code: 'ABC234', name: 'R', creatorUid: 'c', entries, criteria }
-function renderResults(opts: { room: Room; participants?: Participant[]; creator?: boolean; me?: Participant | null }) {
+function renderResults(opts: {
+  room: Room
+  participants?: Participant[]
+  creator?: boolean
+  me?: Participant | null
+  loaded?: boolean
+}) {
   const participants = opts.participants ?? people
   render(
     <MemoryRouter>
@@ -32,6 +38,7 @@ function renderResults(opts: { room: Room; participants?: Participant[]; creator
           room: opts.room,
           participants,
           me: opts.me === undefined ? participants[0] : opts.me,
+          participantsLoaded: opts.loaded ?? true,
           isCreator: !!opts.creator,
           error: null,
           uid: 'a',
@@ -60,6 +67,13 @@ describe('Results', () => {
     expect(rows[0]).toHaveTextContent('2')
     expect(rows[0]).toHaveTextContent('4.0')
     expect(rows[1]).toHaveTextContent('3.3')
+  })
+
+  it('each row has a decorative comment icon and keeps its name', () => {
+    renderResults({ room: preview })
+    const row = screen.getAllByTestId('ranking-row')[0]
+    expect(row.querySelector('button svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(within(row).getByRole('button', { name: '124.0' })).toBeInTheDocument()
   })
 
   it('sets the page title', () => {
@@ -152,6 +166,51 @@ describe('Results', () => {
     expect(screen.getByText(/cannot join/)).toBeInTheDocument()
   })
 
+  it('a locked room can still be shared', () => {
+    renderResults({
+      room: { ...preview, status: 'locked', results: computeResults(entries, criteria, people) } as Room,
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Share room code' }))
+    expect(screen.getByText('ABC234')).toBeInTheDocument()
+  })
+
+  it('the back arrow goes home', () => {
+    renderResults({ room: preview })
+    fireEvent.click(screen.getByRole('button', { name: 'Home' }))
+    expect(navigate).toHaveBeenCalledWith('/')
+  })
+
+  it('a non-member sees the closed-room notice, OK closes it', () => {
+    renderResults({ room: preview, me: null })
+    const notice = within(screen.getByRole('alertdialog'))
+    expect(notice.getByText('You are viewing a closed room')).toBeInTheDocument()
+    expect(notice.getByText('Ratings are final. You can look at the results, but you cannot rate.')).toBeInTheDocument()
+    fireEvent.click(notice.getByRole('button', { name: 'OK' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('Cancel on the closed-room notice goes home', () => {
+    renderResults({ room: preview, me: null })
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }))
+    expect(navigate).toHaveBeenCalledWith('/')
+  })
+
+  it('no closed-room notice before the participants have loaded', () => {
+    renderResults({ room: preview, me: null, loaded: false })
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('members and the creator see no closed-room notice', () => {
+    renderResults({ room: preview })
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('the creator without a rating sees no closed-room notice', () => {
+    renderResults({ room: preview, me: null, creator: true })
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
   it('ranking tabs are text tabs with a brand underline', () => {
     renderResults({ room: preview })
     const tab = screen.getByRole('tab', { name: 'Overall' })
@@ -194,7 +253,6 @@ describe('Results', () => {
     expect(rows[0]).toHaveTextContent('Snap One')
     expect(rows[0]).toHaveTextContent('10.0')
     expect(screen.queryByRole('button', { name: /Edit title/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Share room code' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Lock results' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Edit my ratings' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Discard room' })).toBeNull()

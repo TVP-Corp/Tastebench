@@ -1,4 +1,4 @@
-export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 
 function randomChars(n: number, random: () => number): string {
   let out = ''
