@@ -1,6 +1,7 @@
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components'
 import { formatTenths } from '../domain/score'
-import type { ResultsSnapshot } from '../domain/types'
+import { participantAverage } from '../domain/results'
+import type { Participant, ResultsSnapshot } from '../domain/types'
 import { PillButton } from './PillButton'
 import { overlayClass, sheetMotion } from './sheet'
 
@@ -17,6 +18,8 @@ export function EntryDetail({ data, entryId, onClose, onEdit }: Props) {
     const v = data.participants.find((p) => p.uid === uid)?.scores[entryId ?? '']?.[cid]
     return v === 'skip' ? 'skipped' : typeof v === 'number' ? formatTenths(v) : '-'
   }
+  const vote = (p: Participant) => participantAverage(p, entryId ?? '', data.criteria) ?? -1
+  const byVote = [...data.participants].sort((a, b) => vote(b) - vote(a))
   return (
     <ModalOverlay
       isOpen={entry !== undefined}
@@ -28,9 +31,14 @@ export function EntryDetail({ data, entryId, onClose, onEdit }: Props) {
         className={`max-h-[85dvh] w-full max-w-md overflow-auto rounded-3xl bg-surface p-6 shadow-xl ${sheetMotion}`}
       >
         <Dialog className="flex flex-col gap-4 outline-none">
-          <Heading slot="title" className="text-lg font-semibold">
-            {entry?.title}
-          </Heading>
+          <div>
+            <Heading slot="title" className="text-lg font-semibold">
+              {entry?.title}
+            </Heading>
+            {entry?.originalTitle && entry.originalTitle !== entry.title && (
+              <p className="text-xs text-ink-muted">{entry.originalTitle}</p>
+            )}
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm tabular-nums">
               <thead>
@@ -44,7 +52,7 @@ export function EntryDetail({ data, entryId, onClose, onEdit }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {data.participants.map((p) => (
+                {byVote.map((p) => (
                   <tr key={p.uid} className="border-t border-line">
                     <td className="py-1 pr-2 font-medium">{p.name}</td>
                     {data.criteria.map((c) => (
@@ -58,7 +66,7 @@ export function EntryDetail({ data, entryId, onClose, onEdit }: Props) {
             </table>
           </div>
           <div className="flex flex-col gap-2">
-            {data.participants
+            {byVote
               .filter((p) => p.notes[entryId ?? ''])
               .map((p) => (
                 <p key={p.uid} className="text-sm">

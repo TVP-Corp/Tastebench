@@ -19,6 +19,7 @@ const value: RoomContextValue = {
     results: null,
   } as Room,
   participants: [],
+  participantsLoaded: true,
   me: null,
   isCreator: false,
   error: null,

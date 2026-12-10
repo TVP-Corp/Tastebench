@@ -155,7 +155,9 @@ function RateEntry({ index }: { index: number }) {
         isDismissable
         className={`fixed inset-0 z-50 flex items-end justify-center bg-ink/40 ${overlayMotion}`}
       >
-        <Modal className={`w-full max-w-[480px] rounded-t-3xl bg-surface p-6 shadow-xl ${sheetMotion}`}>
+        <Modal
+          className={`max-h-[85dvh] w-full max-w-[480px] overflow-auto rounded-t-3xl bg-surface p-6 shadow-xl ${sheetMotion}`}
+        >
           <Dialog className="flex flex-col gap-4 outline-none" aria-label="Participants">
             <Heading slot="title" className="text-lg font-semibold">
               {`Participants · ${participants.length}`}

@@ -14,6 +14,11 @@ function criterionAverage(entryId: string, criterionId: string, participants: Pa
   return divisor === 0 ? null : sum / divisor
 }
 
+export function participantAverage(p: Participant, entryId: string, criteria: Item[]): number | null {
+  const scores = criteria.map((c) => p.scores[entryId]?.[c.id]).filter((v) => v !== 'skip')
+  return scores.length === 0 ? null : scores.reduce((sum, v) => sum + (v ?? 0), 0) / scores.length
+}
+
 function rankEntries(rows: { entry: Item; average: number | null }[]): RankedEntry[] {
   const sorted = rows
     .map((r, i) => ({ ...r, i }))
@@ -30,7 +35,14 @@ function rankEntries(rows: { entry: Item; average: number | null }[]): RankedEnt
       const prev = out[idx - 1]
       rank = prev && prev.average !== null && Math.abs(prev.average - r.average) < EPS ? prev.rank : idx + 1
     }
-    out.push({ entryId: r.entry.id, title: r.entry.title, average: r.average, rank })
+    const { originalTitle } = r.entry
+    out.push({
+      entryId: r.entry.id,
+      title: r.entry.title,
+      ...(originalTitle !== undefined && { originalTitle }),
+      average: r.average,
+      rank,
+    })
   })
   return out
 }

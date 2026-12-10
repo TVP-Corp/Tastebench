@@ -1,3 +1,4 @@
+import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import { useRoomContext } from '../routes/RoomContext'
 import { PillButton } from './PillButton'
@@ -34,6 +35,7 @@ export function ShareCard() {
         Room code
       </p>
       <p className="font-mono text-4xl font-bold tracking-widest">{code}</p>
+      <QRCodeSVG value={link} role="img" aria-label="QR code for the room link" className="size-40" />
       <div className="flex flex-wrap justify-center gap-2">
         <PillButton variant="secondary" onPress={copy}>
           {copied ? 'Copied' : 'Copy link'}

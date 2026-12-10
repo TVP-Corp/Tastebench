@@ -86,7 +86,7 @@ export async function closeRoom(code: string): Promise<void> {
 
 export async function renameEntry(code: string, entries: Item[], entryId: string, title: string): Promise<void> {
   await updateDoc(roomRef(code), {
-    entries: entries.map((e) => (e.id === entryId ? { ...e, title } : e)),
+    entries: entries.map((e) => (e.id === entryId ? { ...e, title, originalTitle: e.originalTitle ?? e.title } : e)),
   })
 }
 

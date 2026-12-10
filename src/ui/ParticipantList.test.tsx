@@ -41,6 +41,7 @@ function renderList(opts: {
       results: null,
     } as Room,
     participants: opts.participants ?? [alice, bob],
+    participantsLoaded: true,
     me,
     isCreator: opts.isCreator,
     error: null,

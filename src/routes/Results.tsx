@@ -35,7 +35,7 @@ const tabClass =
 const fail = (err: unknown) => console.error(err)
 
 export default function Results() {
-  const { room, participants, me, isCreator, code } = useRoomContext()
+  const { room, participants, participantsLoaded, me, isCreator, code } = useRoomContext()
   const navigate = useNavigate()
   useDocumentTitle('Results')
   const [openId, setOpenId] = useState<string | null>(null)
@@ -44,6 +44,7 @@ export default function Results() {
   const [locking, setLocking] = useState(false)
   const [people, setPeople] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const [noticeSeen, setNoticeSeen] = useState(false)
 
   const locked = room?.status === 'locked'
   const data = useMemo(() => {
@@ -88,6 +89,8 @@ export default function Results() {
     <Screen
       title={room.name}
       subtitle={locked ? 'Final results' : 'Preview results'}
+      onBack={() => navigate('/')}
+      backLabel="Home"
       actions={
         !locked && (
           <Button
@@ -101,11 +104,9 @@ export default function Results() {
       }
       footer={
         <div className="flex flex-col gap-2">
-          {!locked && (
-            <PillButton variant="tertiary" onPress={() => setSharing(true)}>
-              Share room code
-            </PillButton>
-          )}
+          <PillButton variant="tertiary" onPress={() => setSharing(true)}>
+            Share room code
+          </PillButton>
           {!locked && me && (
             <PillButton
               variant="tertiary"
@@ -190,6 +191,15 @@ export default function Results() {
         confirmLabel="Lock results"
         onCancel={() => setLocking(false)}
         onConfirm={confirmLock}
+      />
+
+      <ConfirmDialog
+        isOpen={participantsLoaded && !me && !isCreator && !noticeSeen}
+        title="You are viewing a closed room"
+        body="Ratings are final. You can look at the results, but you cannot rate."
+        confirmLabel="OK"
+        onCancel={() => navigate('/')}
+        onConfirm={() => setNoticeSeen(true)}
       />
 
       <ModalOverlay isOpen={sharing} onOpenChange={setSharing} isDismissable className={overlayClass}>
